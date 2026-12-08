@@ -101,7 +101,7 @@
   (let [id (get frame "id")
         method (get frame "method")]
     (send! session
-           (if (= "session/request_permission" method)
+           (if (= d/request-permission-method method)
              (d/result-response id (d/permission-reply permission (get frame "params")))
              (d/error-response id d/method-not-found (str "client does not handle " method))))))
 
