@@ -14,6 +14,10 @@
         ;; hive.olympus.dirge: the manifest's init-ns is hive-olympus.harness.
         io.github.hive-agi/hive-olympus {:mvn/version "0.2.5"}
 
+        ;; hive-dirge.ling.domain: JSON-RPC envelopes, ACP v1 method names
+        ;; and stop reasons (clojure + malli only).
+        io.github.hive-agi/propolis {:mvn/version "0.1.3"}
+
         ;; hive-dirge.ling.process: ACP JSON-RPC frames on stdio.
         org.clojure/data.json {:mvn/version "2.5.2"}}
 

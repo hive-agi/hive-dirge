@@ -20,7 +20,10 @@
      {:event :ling/usage       :session sid :usage Usage}
      {:event :ling/turn-end    :session sid :stop-reason kw :usage Usage}
      {:event :ling/unknown     :session sid :kind s :raw update}"
-  (:require [clojure.string :as str]))
+  (:require [clojure.string :as str]
+            [propolis.acp.v1.methods :as methods]
+            [propolis.core.jsonrpc :as jsonrpc]
+            [propolis.core.lifecycle :as lifecycle]))
 
 ;; SPDX-License-Identifier: MIT
 
@@ -30,36 +33,48 @@
 ;; Outgoing frames
 ;; =============================================================================
 
+(defn- string-keys
+  "M with its keyword keys as strings; values untouched."
+  [m]
+  (into {} (map (fn [[k v]] [(name k) v])) m))
+
+(defn- wire
+  "A propolis JSON-RPC envelope as a string-keyed frame. Only the envelope and
+   its error object are rekeyed: params and result pass through as given."
+  [envelope]
+  (cond-> (string-keys envelope)
+    (:error envelope) (assoc "error" (string-keys (:error envelope)))))
+
 (defn request [id method params]
-  {"jsonrpc" "2.0" "id" id "method" method "params" params})
+  (wire (jsonrpc/request id method params)))
 
 (defn notification [method params]
-  {"jsonrpc" "2.0" "method" method "params" params})
+  (wire (jsonrpc/notification method params)))
 
 (defn result-response [id result]
-  {"jsonrpc" "2.0" "id" id "result" result})
+  (wire (jsonrpc/result id result)))
 
 (defn error-response [id code message]
-  {"jsonrpc" "2.0" "id" id "error" {"code" code "message" message}})
+  (wire (jsonrpc/error-response id (jsonrpc/error-object code message))))
 
 (def client-capabilities
   {"fs" {"readTextFile" false "writeTextFile" false} "terminal" false})
 
 (defn initialize-request [id]
-  (request id "initialize" {"protocolVersion" protocol-version
+  (request id (methods/method-name :initialize) {"protocolVersion" protocol-version
                             "clientCapabilities" client-capabilities}))
 
 (defn new-session-request
   "session/new for CWD. MCP-SERVERS is a vector of ACP McpServer maps."
   [id cwd mcp-servers]
-  (request id "session/new" {"cwd" (str cwd) "mcpServers" (vec mcp-servers)}))
+  (request id (methods/method-name :session/new) {"cwd" (str cwd) "mcpServers" (vec mcp-servers)}))
 
 (defn prompt-request [id session-id text]
-  (request id "session/prompt" {"sessionId" session-id
+  (request id (methods/method-name :session/prompt) {"sessionId" session-id
                                 "prompt" [{"type" "text" "text" (str text)}]}))
 
 (defn cancel-notification [session-id]
-  (notification "session/cancel" {"sessionId" session-id}))
+  (notification (methods/method-name :session/cancel) {"sessionId" session-id}))
 
 ;; =============================================================================
 ;; Incoming frames
@@ -215,10 +230,13 @@
   "The event for a session/update notification FRAME, or nil for any other
    notification."
   [frame]
-  (when (= "session/update" (get frame "method"))
+  (when (= (methods/method-name :session/update) (get frame "method"))
     (let [params (get frame "params")
           upd (when (map? params) (get params "update"))]
       (when (map? upd) (update->event (get params "sessionId") upd)))))
+
+(def ^:private default-stop-reason
+  (kw (lifecycle/work-state->stop-reason :completed)))
 
 (defn prompt-result->event
   "The :ling/turn-end event for the RESULT of a session/prompt on SID. Usage
@@ -228,7 +246,8 @@
                 (or (->usage (get result "usage"))
                     (->usage (get-in result ["_meta" "usage"]))))]
     (cond-> {:event :ling/turn-end :session sid
-             :stop-reason (or (when (map? result) (kw (get result "stopReason"))) :end-turn)}
+             :stop-reason (or (when (map? result) (kw (get result "stopReason")))
+                              default-stop-reason)}
       usage (assoc :usage usage))))
 
 ;; =============================================================================
@@ -237,7 +256,9 @@
 
 (def permission-policies #{:deny :allow})
 
-(def method-not-found -32601)
+(def method-not-found (:code (jsonrpc/standard-errors :jsonrpc/method-not-found)))
+
+(def request-permission-method (methods/method-name :session/request-permission))
 
 (defn permission-reply
   "The result for a session/request_permission PARAMS under POLICY (:deny or
