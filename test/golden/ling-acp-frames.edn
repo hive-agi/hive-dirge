@@ -1,0 +1,51 @@
+{:frames
+ {:session-prompt
+  {"jsonrpc" "2.0",
+   "id" 2,
+   "method" "session/prompt",
+   "params"
+   {"sessionId" "sid", "prompt" [{"type" "text", "text" "hi"}]}},
+  :result-nil {"jsonrpc" "2.0", "id" "s-4", "result" nil},
+  :request {"jsonrpc" "2.0", "id" 1, "method" "x/y", "params" {"a" 1}},
+  :protocol-version 1,
+  :notification-nil {"jsonrpc" "2.0", "method" "x/n", "params" nil},
+  :notification {"jsonrpc" "2.0", "method" "x/n", "params" {"a" 1}},
+  :session-new
+  {"jsonrpc" "2.0",
+   "id" 1,
+   "method" "session/new",
+   "params" {"cwd" "/work", "mcpServers" [{"name" "m"}]}},
+  :initialize
+  {"jsonrpc" "2.0",
+   "id" 0,
+   "method" "initialize",
+   "params"
+   {"protocolVersion" 1,
+    "clientCapabilities"
+    {"fs" {"readTextFile" false, "writeTextFile" false},
+     "terminal" false}}},
+  :method-not-found -32601,
+  :result {"jsonrpc" "2.0", "id" 3, "result" {"ok" true}},
+  :error
+  {"jsonrpc" "2.0",
+   "id" 5,
+   "error"
+   {"code" -32601,
+    "message" "client does not handle fs/read_text_file"}},
+  :session-cancel
+  {"jsonrpc" "2.0",
+   "method" "session/cancel",
+   "params" {"sessionId" "sid"}},
+  :request-nil
+  {"jsonrpc" "2.0", "id" 2, "method" "x/y", "params" nil}},
+ :stop-reasons
+ {:blank :end-turn,
+  :cancelled :cancelled,
+  :end-turn :end-turn,
+  :max-tokens :max-tokens,
+  :max-turns :max-turn-requests,
+  :nil-result :end-turn,
+  :no-reason :end-turn,
+  :not-a-map :end-turn,
+  :refusal :refusal,
+  :unknown :something-else}}
