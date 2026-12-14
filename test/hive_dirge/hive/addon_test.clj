@@ -57,7 +57,7 @@
     (is (= :down (:status (p/health a))))
     (is (:success? (p/initialize! a {:addon/id "hive.dirge" :addon/config {:hive/server "hv"}})))
     (is (= {:status :ok :details {:server "hv"}} (p/health a)))
-    (is (= #{"hive_memory_search" "hive_kanban_list"} (set (map :name (p/tools a)))))
+    (is (= [] (p/tools a)) "the harness ports say not in dirge: no tools advertised")
     (is (:success? (p/shutdown! a)))
     (is (= :down (:status (p/health a))))))
 
@@ -65,7 +65,18 @@
   (testing "harness ports answer nil on the JVM, so commands report, never throw"
     (let [a (started addon/harness-ports {})]
       (is (str/includes? (:text ((hive-command a) {:args "catchup"})) "not running inside dirge"))
-      (is (true? (:isError ((:handler (first (p/tools a))) {:query "x"})))))))
+      (is (= [] (p/tools a)) "no tool is advertised where it cannot answer")
+      (is (true? (:isError ((:handler (first (addon/tool-defs addon/harness-ports
+                                                              (constantly {}))))
+                            {:query "x"})))))))
+
+(deftest tools-advertised-only-inside-dirge
+  (let [calls (atom [])
+        in    (assoc (stub-ports calls {}) :in-dirge? (constantly true))
+        out   (assoc (stub-ports calls {}) :in-dirge? (constantly false))]
+    (is (= #{"hive_memory_search" "hive_kanban_list"}
+           (set (map :name (p/tools (started in {}))))))
+    (is (= [] (p/tools (started out {}))))))
 
 (deftest system-prompt-hook-makes-no-mcp-call
   (let [calls (atom [])
