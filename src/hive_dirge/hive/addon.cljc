@@ -25,6 +25,7 @@
    :json-parse h/json-parse
    :panel!     h/panel!
    :cwd        h/cwd
+   :in-dirge?  h/in-dirge?
    :log!       h/log!
    :feed!      h/panel!})
 
@@ -186,10 +187,24 @@
   [state]
   (or (:config @state) (d/resolve-config nil)))
 
+(defn- in-dirge?
+  "True when `ports` run inside dirge. Ports without an :in-dirge? probe
+   (the recording stubs of tests) count as inside."
+  [ports]
+  (if-let [probe (:in-dirge? ports)]
+    (boolean (probe))
+    true))
+
 (defn tool-list
-  "The addon's tools, built per call so a refresh sees REPL redefinitions."
+  "The addon's tools, built per call so a refresh sees REPL redefinitions.
+   Empty outside dirge: both tools proxy dirge's own MCP connection, so a
+   host JVM that mounts this addon (hive-mcp, for its lings) must not
+   advertise tools that can only answer 'not running inside dirge'."
   [{:keys [state ports]}]
-  (live/tools-with addon-id-str (tool-defs (live/ports ports) #(current-config state))))
+  (let [ports (live/ports ports)]
+    (if (in-dirge? ports)
+      (live/tools-with addon-id-str (tool-defs ports #(current-config state)))
+      (live/tools-with addon-id-str []))))
 
 (defn- invoke-hook
   "The in-dirge half of invoke routing: runs the owning lens's verb, warns

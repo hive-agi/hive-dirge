@@ -58,11 +58,17 @@
                              {:content [{:type "text" :text "[]"}] :isError false})
                :json-parse (constantly nil)
                :panel!     (constantly true)
-               :cwd        (constantly "/w/proj")}
+               :cwd        (constantly "/w/proj")
+               :in-dirge?  (constantly true)}
         run   #((:handler (first (p/tools a))) {:query "q"})]
-    (is (true? (:isError (run))) "harness ports answer nil on the JVM")
+    (is (= [] (p/tools a)) "harness ports say not in dirge on the JVM: no tools advertised")
     (rebound #'hive/harness-ports (constantly stub)
-             #(is (false? (:isError (run)))))
+             (fn []
+               (is (= #{"hive_memory_search" "hive_kanban_list"}
+                      (set (map :name (p/tools a))))
+                   "the same addon, built before the rebind, now sees the dirge ports")
+               (is (false? (:isError (run))))))
+    (is (= [] (p/tools a)) "restored root, restored answer")
     (is (= 1 (count @calls)))
     (is (= "/w/proj" (get-in @calls [0 2 "directory"])))))
 

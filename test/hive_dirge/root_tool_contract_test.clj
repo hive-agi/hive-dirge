@@ -11,5 +11,13 @@
 (deftest-root-tools probe-root-tools
   (proto/tools (probe/addon-ctor {})))
 
+;; hive.dirge advertises its tools only inside dirge (they proxy dirge's own
+;; MCP connection), so on the JVM `proto/tools` is intentionally empty. The
+;; contract is checked on the tool defs as data, independent of the runtime.
 (deftest-root-tools hive-root-tools
-  (proto/tools (hive/addon-ctor {})))
+  (hive/tool-defs hive/harness-ports (constantly {})))
+
+;; The JVM-visible surface: no tools advertised, so nothing to check.
+(deftest-root-tools hive-root-tools-outside-dirge
+  (proto/tools (hive/addon-ctor {}))
+  :allow-empty? true)
