@@ -1,5 +1,5 @@
 {:paths ["src" "resources"]
- :deps {org.clojure/clojure {:mvn/version "1.12.6"}
+ :deps {org.clojure/clojure {:mvn/version "1.12.8"}
 
         ;; IAddon contract (leaf lib). hive-dirge depends on the contract,
         ;; never on a host: no hive-mcp.* anywhere.
