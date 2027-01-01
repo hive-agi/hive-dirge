@@ -55,7 +55,7 @@
    The method returns the port's result, which route! reports as :result.
    It may throw; route! turns that into {:reply/error :reply/port-threw}.
    Parsing a wire action into a command value is hive-dirge.host.domain's
-   job and is not covered here."
+   job (its action->command registry) and is not covered here."
   (fn [_port cmd] (:command cmd)))
 
 (defmethod route-command :olympus/focus [port {:keys [agent-id]}] (focus! port agent-id))
