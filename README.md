@@ -1,9 +1,14 @@
 # hive-dirge
 
+<!-- hive-badges -->
+
+[![Clojars Project](https://img.shields.io/clojars/v/io.github.hive-agi/hive-dirge.svg)](https://clojars.org/io.github.hive-agi/hive-dirge)
+[![cljdoc](https://cljdoc.org/badge/io.github.hive-agi/hive-dirge)](https://cljdoc.org/d/io.github.hive-agi/hive-dirge/CURRENT)
 [![ci](https://github.com/hive-agi/hive-dirge/actions/workflows/ci.yml/badge.svg)](https://github.com/hive-agi/hive-dirge/actions/workflows/ci.yml)
 [![release](https://github.com/hive-agi/hive-dirge/actions/workflows/release.yml/badge.svg)](https://github.com/hive-agi/hive-dirge/actions/workflows/release.yml)
-[![Clojars Project](https://img.shields.io/clojars/v/io.github.hive-agi/hive-dirge.svg)](https://clojars.org/io.github.hive-agi/hive-dirge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
+<!-- /hive-badges -->
 
 The hive side of the [dirge](https://github.com/dirge-code/dirge) integration.
 It holds:
